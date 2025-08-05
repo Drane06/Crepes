@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Crêpier Psychorigide</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #8B4513;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .story {
+            background: #fff8dc;
+            border: 3px solid #daa520;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .game-area {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        .pile-container {
+            text-align: center;
+            min-width: 400px;
+        }
+
+        .pile-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #8B4513;
+        }
+
+        .pile {
+            position: relative;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 20px;
+            background: #f5f5dc;
+            border: 3px solid #daa520;
+            border-radius: 15px;
+            margin: 0 auto;
+        }
+
+        .crepe {
+            height: 25px;
+            border-radius: 50%;
+            margin: 1px 0;
+            border: 3px solid #8B4513;
+            background: linear-gradient(45deg, #daa520 25%, #ffd700 25%, #ffd700 50%, #daa520 50%, #daa520 75%, #ffd700 75%);
+            background-size: 8px 8px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #8B4513;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            z-index: 1;
+        }
+
+        .click-zone {
+            height: 20px;
+            width: 100%;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 107, 107, 0.1);
+            border: 2px dashed transparent;
+            border-radius: 5px;
+            margin: 2px 0;
+            transition: all 0.3s ease;
+        }
+
+        .click-zone:hover {
+            background: rgba(255, 107, 107, 0.3);
+            border-color: #ff6b6b;
+        }
+
+        .spatula-indicator {
+            font-size: 12px;
+            color: #ff6b6b;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-weight: bold;
+        }
+
+        .click-zone:hover .spatula-indicator {
+            opacity: 1;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        button {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        button:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: #e6f3ff;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2196F3;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .success {
+            background: #4CAF50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.2em;
+            animation: celebration 0.5s ease-out;
+        }
+
+        @keyframes celebration {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .instructions {
+            background: #e8f5e8;
+            border-left: 5px solid #4CAF50;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .difficulty-selector {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .difficulty-selector select {
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #daa520;
+            border-radius: 10px;
+            background: white;
+        }
+
+        .algorithm-section, .feedback-section {
+            margin: 30px 0;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .algorithm-section.show, .feedback-section.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .algorithm-section textarea {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 2px solid #daa520;
+            border-radius: 10px;
+            font-size: 14px;
+            resize: vertical;
+            line-height: 1.5;
+            box-sizing: border-box;
+        }
+
+        .algorithm-section textarea:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.3);
+        }
+
+        .word-count {
+            text-align: right;
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .submit-button {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            font-size: 18px;
+            padding: 15px 30px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .submit-button:hover:not(:disabled) {
+            background: linear-gradient(45deg, #45a049, #4CAF50);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .submit-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .feedback-section {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            0% { transform: translateY(-20px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .response-display {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .reference-algorithm {
+            background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%);
+            border: 2px solid #4CAF50;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.1);
+        }
+
+        .congratulations {
+            text-align: center;
+            font-weight: bold;
+            color: #4CAF50;
+            font-size: 18px;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f0f8f0;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(76, 175, 80, 0.2);
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            color: #856404;
+        }
+
+        .warning-box strong {
+            color: #dc3545;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .pile-container {
+                min-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🥞 Le Crêpier Psychorigide 🥞</h1>
+        
+        <div class="story">
+            <p><strong>L'histoire :</strong> Un apprenti cuisinier a préparé des crêpes, mais les a empilées n'importe comment. 
+            Son chef, psychorigide, veut les ranger de la plus grande (en bas) à la plus petite (en haut).</p>
+            <p>Pour cela, il dispose d'une spatule qu'il peut glisser entre deux crêpes pour retourner complètement 
+            le haut de la pile. Le chef étant une personne pressée, il veut réordonner les crêpes le plus rapidement possible !</p>
+            <p><em style="color: #666; font-size: 0.9em;">Cette activité s'inspire de celle proposée par Terra Numerica.</em></p>
+        </div>
+
+        <div class="instructions">
+            <strong>Instructions :</strong>
+            <ul>
+                <li><strong>Cliquez sur n'importe quelle zone grise</strong> pour y insérer la spatule</li>
+                <li>Toutes les crêpes <strong>au-dessus</strong> de la spatule seront retournées</li>
+                <li><strong>Objectif :</strong> ranger les crêpes de la plus grande (en bas) à la plus petite (en haut)</li>
+                <li>Vous pouvez insérer la spatule à <strong>n'importe quelle position</strong> dans la pile</li>
+                <li>Essayez de le faire en un minimum de mouvements !</li>
+            </ul>
+            <p><em>Astuce : Comme dans la vraie vie, vous ne pouvez retourner que la partie supérieure de la pile !</em></p>
+        </div>
+
+        <div class="difficulty-selector">
+            <label for="difficulty">Nombre de crêpes : </label>
+            <select id="difficulty">
+                <option value="4">4 crêpes (facile)</option>
+                <option value="5">5 crêpes</option>
+                <option value="6" selected>6 crêpes</option>
+                <option value="7">7 crêpes</option>
+                <option value="8">8 crêpes (difficile)</option>
+            </select>
+        </div>
+
+        <div class="controls">
+            <button onclick="newGame()">Nouvelle partie</button>
+            <button onclick="resetGame()">Recommencer</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="moves">0</div>
+                <div class="stat-label">Mouvements</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="optimal">-</div>
+                <div class="stat-label">Optimal théorique</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="crepes-count">6</div>
+                <div class="stat-label">Crêpes</div>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="pile-container">
+                <div class="pile-title">Pile de crêpes (plus petite en haut)</div>
+                <div class="pile" id="crepe-pile"></div>
+            </div>
+        </div>
+
+        <div id="success-message" style="display: none;" class="success">
+            🎉 Félicitations ! Vous avez réussi à ordonner les crêpes ! 🎉
+            <br>Vous avez utilisé <span id="final-moves"></span> mouvements.
+            <br><em>L'algorithme optimal utilise au maximum <span id="optimal-moves"></span> mouvements.</em>
+        </div>
+
+        <div class="algorithm-section" id="algorithm-section" style="display: none;">
+            <h3 style="color: #8B4513; text-align: center;">🎯 Décrivez votre stratégie</h3>
+            
+            <div class="warning-box">
+                <p><strong>Maintenant que vous avez réussi, expliquez votre méthode, décrivez votre algorithme !</strong></p>
+                <p>Décrivez <strong>étape par étape</strong> comment procéder pour trier n'importe quelle pile de crêpes désordonnée le plus rapidement possible.</p>
+                <p><strong>Rappel définition algorithme :</strong> Un algorithme est une suite d'instructions précises, ordonnées permettant de résoudre un problème ou de réaliser une tâche.</p>
+                <p><strong style="color: #dc3545;">⚠️ Appelez votre enseignant pour vérification</strong></p>
+            </div>
+            
+            <textarea 
+                id="algorithm-text" 
+                placeholder="Décrivez votre algorithme ici en détail...
+
+Exemple de structure :
+1. D'abord, je regarde où se trouve...
+2. Ensuite, je place la spatule...
+3. Je répète cette opération en...
+4. Pour optimiser, je...
+
+N'hésitez pas à expliquer votre raisonnement !"
+                oninput="updateWordCount()"
+            ></textarea>
+            
+            <div class="word-count" id="word-count">0 mots</div>
+        </div>
+
+        <div class="feedback-section" id="feedback-section" style="display: none;">
+            <h3 style="color: #8B4513; text-align: center;">📋 Votre réponse et correction</h3>
+            <div id="feedback-content" style="background: #f0f8ff; border: 3px solid #2196F3; border-radius: 15px; padding: 20px; margin: 20px 0;">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let crepes = [];
+        let initialCrepes = [];
+        let moves = 0;
+        let gameWon = false;
+        let algorithmSubmitted = false;
+
+        // Tailles des crêpes (diamètres en pixels et cm)
+        const crepeSizes = [
+            { width: 80, label: "5cm" },
+            { width: 100, label: "8cm" },
+            { width: 120, label: "11cm" },
+            { width: 140, label: "14cm" },
+            { width: 160, label: "17cm" },
+            { width: 180, label: "20cm" },
+            { width: 200, label: "23cm" },
+            { width: 220, label: "26cm" }
+        ];
+
+        function initGame(numCrepes = 6) {
+            // Créer les crêpes avec des tailles croissantes
+            crepes = [];
+            for (let i = 0; i < numCrepes; i++) {
+                crepes.push({
+                    id: i,
+                    width: crepeSizes[i].width,
+                    label: crepeSizes[i].label,
+                    size: i + 1 // pour comparaison (1 = plus petite, n = plus grande)
+                });
+            }
+            
+            // Mélanger les crêpes
+            for (let i = crepes.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [crepes[i], crepes[j]] = [crepes[j], crepes[i]];
+            }
+            
+            initialCrepes = JSON.parse(JSON.stringify(crepes));
+            moves = 0;
+            gameWon = false;
+            algorithmSubmitted = false;
+            
+            updateDisplay();
+            updateStats();
+            
+            document.getElementById('success-message').style.display = 'none';
+            document.getElementById('algorithm-section').style.display = 'none';
+            document.getElementById('algorithm-section').classList.remove('show');
+            document.getElementById('feedback-section').style.display = 'none';
+            document.getElementById('feedback-section').classList.remove('show');
+            document.getElementById('crepes-count').textContent = numCrepes;
+            document.getElementById('optimal').textContent = `≤ ${2 * (numCrepes - 1)}`;
+            
+            // Reset textarea
+            document.getElementById('algorithm-text').value = '';
+            document.getElementById('algorithm-text').disabled = false;
+            updateWordCount();
+        }
+
+        function updateDisplay() {
+            const pile = document.getElementById('crepe-pile');
+            pile.innerHTML = '';
+
+            // Zone cliquable au-dessus de toute la pile
+            const topZone = document.createElement('div');
+            topZone.className = 'click-zone';
+            topZone.innerHTML = '<div class="spatula-indicator">🥄 Retourner toute la pile</div>';
+            topZone.onclick = () => flipAt(0);
+            pile.appendChild(topZone);
+
+            // Afficher les crêpes de haut en bas (index 0 = haut de la pile)
+            for (let i = 0; i < crepes.length; i++) {
+                const crepe = crepes[i];
+                
+                const crepeDiv = document.createElement('div');
+                crepeDiv.className = 'crepe';
+                crepeDiv.style.width = crepe.width + 'px';
+                crepeDiv.textContent = crepe.label;
+                pile.appendChild(crepeDiv);
+
+                // Zone cliquable sous chaque crêpe
+                const clickZone = document.createElement('div');
+                clickZone.className = 'click-zone';
+                
+                if (i === crepes.length - 1) {
+                    // Sous la dernière crêpe (tout en bas) - on peut aussi retourner toute la pile
+                    clickZone.innerHTML = `<div class="spatula-indicator">🥄 Retourner toute la pile</div>`;
+                    clickZone.onclick = () => flipAt(0);
+                } else {
+                    // Sous les autres crêpes
+                    const numToFlip = i + 1;
+                    clickZone.innerHTML = `<div class="spatula-indicator">🥄 Retourner les ${numToFlip} crêpe(s) du haut</div>`;
+                    clickZone.onclick = () => flipAt(i + 1);
+                }
+                pile.appendChild(clickZone);
+            }
+        }
+
+        function flipAt(position) {
+            if (gameWon) return;
+            
+            if (position === 0) {
+                // Retourner toute la pile
+                crepes.reverse();
+                moves++;
+            } else if (position > 0 && position <= crepes.length) {
+                // Retourner les 'position' premières crêpes de la pile
+                const topPart = crepes.slice(0, position).reverse();
+                const bottomPart = crepes.slice(position);
+                crepes = topPart.concat(bottomPart);
+                moves++;
+            }
+            
+            updateDisplay();
+            updateStats();
+            checkWin();
+        }
+
+        function updateStats() {
+            document.getElementById('moves').textContent = moves;
+        }
+
+        function checkWin() {
+            // Vérifier si les crêpes sont triées par taille décroissante 
+            // (plus grande d'abord dans le tableau, donc en bas visuellement)
+            let sorted = true;
+            for (let i = 0; i < crepes.length - 1; i++) {
+                if (crepes[i].size > crepes[i + 1].size) {
+                    sorted = false;
+                    break;
+                }
+            }
+
+            if (sorted) {
+                gameWon = true;
+                document.getElementById('success-message').style.display = 'block';
+                document.getElementById('final-moves').textContent = moves;
+                document.getElementById('optimal-moves').textContent = 2 * (crepes.length - 1);
+                
+                // Afficher la section algorithme après un délai avec animation
+                setTimeout(() => {
+                    document.getElementById('algorithm-section').style.display = 'block';
+                    setTimeout(() => {
+                        document.getElementById('algorithm-section').classList.add('show');
+                        document.getElementById('algorithm-text').focus();
+                    }, 100);
+                }, 1000);
+                
+                setTimeout(() => {
+                    alert(`🎉 Bravo ! Vous avez réussi en ${moves} mouvements !\n\nL'algorithme optimal utilise au maximum ${2 * (crepes.length - 1)} mouvements.\n\nMaintenant, décrivez votre stratégie dans la zone de texte qui vient d'apparaître !`);
+                }, 1500);
+            }
+        }
+
+        function updateWordCount() {
+            const text = document.getElementById('algorithm-text').value;
+            const words = text.trim().split(/\s+/).filter(word => word.length > 0);
+            const wordCount = text.trim() === '' ? 0 : words.length;
+            
+            document.getElementById('word-count').textContent = `${wordCount} mots`;
+        }
+
+        function createFeedbackHTML(userResponse) {
+            return `
+                <h4 style="color: #28a745; margin-bottom: 20px;">✅ Merci pour votre réponse !</h4>
+                
+                <div style="margin-bottom: 25px;">
+                    <h5 style="color: #495057; margin-bottom: 10px;">📝 Votre stratégie :</h5>
+                    <div class="response-display">${userResponse}</div>
+                </div>
+                
+                <div class="reference-algorithm">
+                    <h5 style="color: #28a745; margin-bottom: 15px;">🎯 Algorithme de référence (Tri par crêpes) :</h5>
+                    <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8;">
+                        <strong>Principe général :</strong><br>
+                        1️⃣ <strong>Pour chaque crêpe</strong> (de la plus grande à la plus petite) :<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;a. <em>Localiser</em> cette crêpe dans la pile<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;b. L'<em>amener en haut</em> de la pile (1 retournement)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;c. L'<em>amener à sa position finale</em> (1 retournement)<br><br>
+                        
+                        <strong>Exemple concret :</strong><br>
+                        • Chercher la plus grande crêpe → la mettre en haut → la mettre en bas<br>
+                        • Chercher la 2ème plus grande → la mettre en haut → la mettre en 2ème position<br>
+                        • Et ainsi de suite...<br><br>
+                        
+                        <strong>Complexité :</strong> Exactement <strong>2(n-1)</strong> mouvements pour n crêpes<br>
+                        <em>Pour ${crepes.length} crêpes : ${2 * (crepes.length - 1)} mouvements maximum</em>
+                    </div>
+                </div>
+                
+                <div class="congratulations">
+                    🎓 Excellent travail ! Vous avez découvert les bases de l'algorithmique !<br>
+                    <em>Ce problème illustre parfaitement la notion d'optimisation en informatique.</em>
+                </div>
+            `;
+        }
+
+        function newGame() {
+            const difficulty = parseInt(document.getElementById('difficulty').value);
+            initGame(difficulty);
+        }
+
+        function resetGame() {
+            crepes = JSON.parse(JSON.stringify(initialCrepes));
+            moves = 0;
+            gameWon = false;
+            algorithmSubmitted = false;
+            updateDisplay();
+            updateStats();
+            document.getElementById('success-message').style.display = 'none';
+            document.getElementById('algorithm-section').style.display = 'none';
+            document.getElementById('algorithm-section').classList.remove('show');
+            document.getElementById('feedback-section').style.display = 'none';
+            document.getElementById('feedback-section').classList.remove('show');
+        }
+
+        // Initialiser le jeu au chargement
+        window.onload = () => initGame(6);
+    </script>
+</body>
+</html>
